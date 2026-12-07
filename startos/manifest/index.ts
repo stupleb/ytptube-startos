@@ -15,7 +15,7 @@ export const manifest = setupManifest({
     ytptube: {
       source: {
         dockerBuild: {
-          buildArgs: { IMAGE: 'ghcr.io/arabcoders/ytptube:v2.8.3' },
+          buildArgs: { IMAGE: 'ghcr.io/arabcoders/ytptube:v2.8.4' },
         },
       },
       arch: ['x86_64', 'aarch64'],
