@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '2.8.4:1',
+  version: '2.8.5:0',
   releaseNotes: {
     en_US:
-      'Select Download Destination can save downloads on a StartOS shared volume. Downloads waiting in the queue move with a change of destination.',
+      'Updated YTPTube to 2.8.5, which adds color themes and fixes video playback on iPhone and iPad.',
     es_ES:
-      'Seleccionar destino de descarga puede guardar las descargas en un volumen compartido de StartOS. Las descargas que esperan en la cola se mueven al cambiar de destino.',
+      'YTPTube actualizado a 2.8.5, que añade temas de color y corrige la reproducción de vídeo en iPhone y iPad.',
     de_DE:
-      'Download-Ziel auswählen kann Downloads auf einem freigegebenen StartOS-Volume speichern. Downloads, die noch in der Warteschlange stehen, ziehen beim Wechsel des Ziels mit um.',
+      'YTPTube auf 2.8.5 aktualisiert, das Farbthemen hinzufügt und die Videowiedergabe auf iPhone und iPad behebt.',
     pl_PL:
-      'Wybierz miejsce docelowe pobierania może zapisywać pobrania na współdzielonym woluminie StartOS. Pobrania czekające w kolejce przenoszą się razem ze zmianą miejsca docelowego.',
+      'Zaktualizowano YTPTube do 2.8.5, który dodaje motywy kolorystyczne i naprawia odtwarzanie wideo na iPhonie i iPadzie.',
     fr_FR:
-      'Sélectionner la destination de téléchargement peut enregistrer les téléchargements sur un volume partagé de StartOS. Les téléchargements en attente dans la file suivent un changement de destination.',
+      'YTPTube mis à jour vers 2.8.5, qui ajoute des thèmes de couleur et corrige la lecture vidéo sur iPhone et iPad.',
   },
   migrations: {
     up: async ({ effects }) => {},
