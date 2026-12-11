@@ -10,7 +10,7 @@
 ## What you get on StartOS
 
 - **YTPTube's web app** at the **Web UI** interface, with its login switched on — upstream leaves it off.
-- **Downloads kept on your server**, inside YTPTube or, if you choose, in File Browser or NextExplorer, where you can browse, share, and manage them.
+- **Downloads kept on your server**, inside YTPTube or, if you choose, on a StartOS shared volume, or in File Browser or NextExplorer, where you can browse, share, and manage them.
 - **Actions** on YTPTube's **Actions & Config** tab for its password, where downloads go, download and yt-dlp settings, and erasing everything it has downloaded.
 
 ## Signing in
@@ -33,9 +33,19 @@ If you change your password inside YTPTube, the one StartOS last showed you stop
 1. On YTPTube's **Dashboard** tab, click **Open UI** and sign in.
 2. Paste a video or playlist URL to start downloading. Presets, schedules, and output options live in YTPTube's own settings.
 
-## Saving downloads to a file manager
+## Choosing where downloads go
 
-By default, downloads are saved inside YTPTube. You can have them land in File Browser or NextExplorer instead, where you can browse, share, and manage them.
+By default, downloads are saved inside YTPTube. You can have them land on a shared volume, or in File Browser or NextExplorer, instead.
+
+### Shared volume
+
+A shared volume is a folder on your server, on an attached drive or on a network share that you add under **System → Shared Volumes** in StartOS and can give several services access to.
+
+1. Give YTPTube **Read/write** access to the volume, on YTPTube's **Shared Volumes** tab or in the volume's **Manage** dialog under **System → Shared Volumes**.
+2. On YTPTube's **Actions & Config** tab, run **Select Download Destination**, choose **Shared Volume**, and pick the volume. **Folder** is where downloads go on it, `ytptube` unless you change it. Pick one that only YTPTube uses, because **Clear History** deletes everything in it.
+3. YTPTube restarts, and from then on every download goes into that folder.
+
+YTPTube can see every volume you give it access to, at `/mnt/volumes/<volume name>`, so its Toolbox tools can use them too. Renaming a volume needs nothing from you. If YTPTube loses access to the chosen volume, or the volume is offline, YTPTube doesn't start, and its **Download Location** health check says why. It starts again once the volume is back, or once you choose another destination.
 
 ### File Browser
 
@@ -59,7 +69,7 @@ NextExplorer's admin account sees the location straight away. To let another Nex
 
 ### Either way
 
-This is an either/or choice: while a file manager is selected, it is the _only_ place downloads go. Switch back any time by choosing **Local Storage** — files already saved stay where they are.
+This is an either/or choice: while a shared volume or a file manager is selected, it is the _only_ place downloads go. Switch back any time by choosing **Local Storage**. Files already saved stay where they are, and downloads still waiting in the queue move with you.
 
 If the file manager you chose is uninstalled, YTPTube saves downloads inside itself instead and shows a prompt on its **Dashboard** tab until you reinstall it or choose another destination.
 
@@ -86,8 +96,8 @@ YouTube changes often, and YTPTube updates yt-dlp, the tool that does the downlo
 
 ## Erasing everything YTPTube has downloaded
 
-**Clear History** deletes everything in YTPTube's own storage, in its folder in File Browser and in its location in NextExplorer, along with the download history and logs. Stop YTPTube first; the action is available only while it is stopped. Your account, presets and settings are kept. Scheduled downloads are switched off so they don't start downloading everything again; turn them back on in YTPTube when you want them.
+**Clear History** deletes everything in YTPTube's own storage, in its folder in File Browser, in its location in NextExplorer and in its folder on the chosen shared volume, along with the download history and logs. Stop YTPTube first; the action is available only while it is stopped. Your account, presets and settings are kept. Scheduled downloads are switched off so they don't start downloading everything again; turn them back on in YTPTube when you want them.
 
 ## Backups
 
-StartOS backups include your YTPTube settings, history, and account. **Downloaded media is not.** Downloads saved in File Browser or NextExplorer are covered by that service's own backup; copy local downloads off the server yourself if you need to keep them.
+StartOS backups include your YTPTube settings, history, and account. **Downloaded media is not.** Downloads saved in File Browser or NextExplorer are covered by that service's own backup, and a shared volume is backed up on its own in StartOS; copy local downloads off the server yourself if you need to keep them. A restored shared volume has to be given to YTPTube and chosen in **Select Download Destination** again.
