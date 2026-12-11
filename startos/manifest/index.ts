@@ -11,6 +11,7 @@ export const manifest = setupManifest({
   donationUrl: null,
   description: { short, long },
   volumes: ['startos', 'main', 'downloads'],
+  sharedVolumes: true,
   images: {
     ytptube: {
       source: {

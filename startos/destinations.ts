@@ -22,7 +22,7 @@ export const destinations = {
 } as const
 
 export type RemoteDestination = keyof typeof destinations
-export type Destination = 'local' | RemoteDestination
+export type Destination = 'local' | 'volume' | RemoteDestination
 
 // Watches only whether a package is installed. `sdk.getStatus()` re-runs its
 // context on every status change — start, stop, a health result — so reading

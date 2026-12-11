@@ -1,19 +1,21 @@
-import type { manifest as filebrowserManifest } from 'filebrowser-startos/startos/manifest'
+import type { manifest as filebrowserManifest } from 'filebrowser-quantum-startos/startos/manifest'
 import type { manifest as nextexplorerManifest } from 'nextexplorer-startos/startos/manifest'
 import { destinations, RemoteDestination } from '../destinations'
 import { store } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
-import { dbFile } from '../utils'
+import { dbFile, defaultVolumeFolder, sharedVolumePath } from '../utils'
 
 const remotes = ['filebrowser', 'nextexplorer'] as const
 
-const locationName = (d: 'local' | RemoteDestination) =>
+const locationName = (d: 'local' | 'volume' | RemoteDestination) =>
   d === 'local'
     ? i18n('Local Storage')
-    : d === 'filebrowser'
-      ? i18n('File Browser')
-      : i18n('NextExplorer')
+    : d === 'volume'
+      ? i18n('Shared Volume')
+      : d === 'filebrowser'
+        ? i18n('File Browser')
+        : i18n('NextExplorer')
 
 const formatSize = (bytes: number) =>
   bytes >= 1024 ** 3
@@ -46,11 +48,14 @@ export const clearHistory = sdk.Action.withoutInput(
       'Erase the download history and every file YTPTube has downloaded',
     ),
     warning: i18n(
-      "This permanently deletes everything in YTPTube's own storage, in its folder in File Browser and in the ${location} location in NextExplorer, along with the download history, the download archive and the logs. Scheduled tasks are switched off, not deleted. Your account, presets and settings are kept, and existing StartOS backups are not touched. This cannot be undone.",
+      "This permanently deletes everything in YTPTube's own storage, in its folder in File Browser, in the ${location} location in NextExplorer and in the ${folder} folder on the chosen shared volume, along with the download history, the download archive and the logs. Scheduled tasks are switched off, not deleted. Your account, presets and settings are kept, and existing StartOS backups are not touched. This cannot be undone.",
       {
         location:
-          (await store.read((s) => s.nextexplorerLocation).const(effects)) ??
+          (await store.read((s) => s.nextexplorerLocation).const(effects)) ||
           destinations.nextexplorer.defaultLocation,
+        folder:
+          (await store.read((s) => s.sharedVolumeFolder).const(effects)) ||
+          defaultVolumeFolder,
       },
     ),
     allowedStatuses: 'only-stopped',
@@ -73,7 +78,7 @@ export const clearHistory = sdk.Action.withoutInput(
     const subpaths = {
       filebrowser: destinations.filebrowser.subpath,
       nextexplorer:
-        (await store.read((s) => s.nextexplorerLocation).once()) ??
+        (await store.read((s) => s.nextexplorerLocation).once()) ||
         destinations.nextexplorer.defaultLocation,
     }
     let probeMounts = sdk.Mounts.of()
@@ -115,13 +120,13 @@ export const clearHistory = sdk.Action.withoutInput(
     // has one, so the deletions below cannot reach anything else.
     let mounts = sdk.Mounts.of()
       .mountVolume({
-        volumeId: 'main',
+        volume: sdk.volumes.main,
         subpath: null,
         mountpoint: '/config',
         readonly: false,
       })
       .mountVolume({
-        volumeId: 'downloads',
+        volume: sdk.volumes.downloads,
         subpath: null,
         mountpoint: '/downloads',
         readonly: false,
@@ -142,10 +147,24 @@ export const clearHistory = sdk.Action.withoutInput(
         mountpoint: destinations.nextexplorer.mountpoint,
         readonly: false,
       })
-    const folders: { name: 'local' | RemoteDestination; path: string }[] = [
+    const folders: {
+      name: 'local' | 'volume' | RemoteDestination
+      path: string
+    }[] = [
       { name: 'local', path: '/downloads' },
       ...present.map((d) => ({ name: d, path: destinations[d].mountpoint })),
     ]
+
+    // The chosen shared volume's folder, when YTPTube can write to it.
+    const volume = await store
+      .read((s) => ({
+        id: s.sharedVolumeId,
+        folder: s.sharedVolumeFolder || defaultVolumeFolder,
+      }))
+      .once()
+    const grant = (await sdk.getSharedVolumes(effects).once()).find(
+      (v) => v.id === volume?.id && !v.readonly,
+    )
 
     const summary = await sdk.SubContainer.withTemp(
       effects,
@@ -153,6 +172,23 @@ export const clearHistory = sdk.Action.withoutInput(
       mounts,
       'clear-history',
       async (sub) => {
+        if (grant && volume) {
+          const root = sharedVolumePath(grant.name)
+          const outcome = await sub.tryMountSharedVolume({
+            id: grant.id,
+            mountpoint: root,
+            readonly: false,
+          })
+          const path = `${root}/${volume.folder}`
+          // Only a real folder: a symlink anywhere on the way could lead out of the volume.
+          if (
+            outcome.kind !== 'unavailable' &&
+            String((await sub.exec(['realpath', '-e', path])).stdout).trim() ===
+              path &&
+            (await sub.exec(['test', '-d', path])).exitCode === 0
+          )
+            folders.push({ name: 'volume', path })
+        }
         let files = 0
         let bytes = 0
         for (const { path } of folders) {

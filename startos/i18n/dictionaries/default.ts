@@ -13,7 +13,7 @@ const dict = {
 
   // actions/downloadDestination.ts
   'Download Destination': 6,
-  'Where YTPTube saves downloads. "File Browser" or "NextExplorer" sends every download into that service (it becomes the only download location while selected); "Local Storage" keeps them in YTPTube.': 7,
+  'Where YTPTube saves downloads. "Shared Volume" saves them in a folder on a StartOS shared volume; "File Browser" or "NextExplorer" sends every download into that service. The chosen place is the only download location while selected; "Local Storage" keeps them in YTPTube.': 7,
   'Local Storage': 8,
   'File Browser': 9,
   'Select Download Destination': 10,
@@ -67,7 +67,7 @@ const dict = {
   // actions/clearHistory.ts
   'Clear History': 49,
   'Erase the download history and every file YTPTube has downloaded': 50,
-  "This permanently deletes everything in YTPTube's own storage, in its folder in File Browser and in the ${location} location in NextExplorer, along with the download history, the download archive and the logs. Scheduled tasks are switched off, not deleted. Your account, presets and settings are kept, and existing StartOS backups are not touched. This cannot be undone.": 51,
+  "This permanently deletes everything in YTPTube's own storage, in its folder in File Browser, in the ${location} location in NextExplorer and in the ${folder} folder on the chosen shared volume, along with the download history, the download archive and the logs. Scheduled tasks are switched off, not deleted. Your account, presets and settings are kept, and existing StartOS backups are not touched. This cannot be undone.": 51,
   'History entries deleted: ${entries}. Files deleted: ${files} (${size}), from ${locations}. The download archive and logs were erased.': 52,
   'Scheduled tasks switched off: ${tasks}. Turn them back on in YTPTube when you want them to run again.': 53,
   'History Cleared': 54,
@@ -79,6 +79,23 @@ const dict = {
   'Install NextExplorer first.': 58,
   'Update NextExplorer to 3.1.0:2 or later first.': 59,
   'Replaces the current admin password. Everyone signed in to YTPTube is signed out.': 60,
+
+  // shared volumes
+  'Shared Volume': 61,
+  'The shared volume to save downloads on. Only volumes YTPTube has read/write access to can be chosen; give it access under Shared Volumes in StartOS.': 62,
+  'YTPTube has no access to a shared volume yet. Give it access under Shared Volumes in StartOS, then run this action again.': 63,
+  Folder: 64,
+  'The folder on the shared volume where downloads are saved, created if it does not exist. Use a folder that only YTPTube saves into: Clear History deletes everything in it.': 65,
+  'YTPTube needs read/write access to that shared volume. Change its access under Shared Volumes in StartOS, then run this action again.': 66,
+  'Cannot start with a slash or contain a .. folder': 67,
+  'YTPTube cannot write to the shared volume chosen for downloads, so it is not running. Give it read/write access under Shared Volumes in StartOS, or choose another destination.': 68,
+  'YTPTube no longer has access to the shared volume chosen for downloads, so it is not running. Give it access again under Shared Volumes in StartOS, or run Select Download Destination to choose another place.': 69,
+  'YTPTube has read-only access to ${name}, so it is not running. Change the access to read/write in StartOS, or run Select Download Destination to choose another place.': 70,
+  '${name} is not available, so YTPTube is not running. It starts once the volume is available again.': 71,
+  'Download Location': 72,
+  'Shared Volumes': 73,
+  'Not available: ${names}': 74,
+  'Available under /mnt/volumes: ${names}': 75,
 } as const
 
 /**

@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '2.8.4:0',
+  version: '2.8.4:1',
   releaseNotes: {
     en_US:
-      'Updated YTPTube to 2.8.4, which lets a preset run Toolbox tools automatically on each finished download.',
+      'Select Download Destination can save downloads on a StartOS shared volume. Downloads waiting in the queue move with a change of destination.',
     es_ES:
-      'YTPTube actualizado a 2.8.4, que permite a un preajuste ejecutar herramientas de Toolbox automáticamente en cada descarga terminada.',
+      'Seleccionar destino de descarga puede guardar las descargas en un volumen compartido de StartOS. Las descargas que esperan en la cola se mueven al cambiar de destino.',
     de_DE:
-      'YTPTube auf 2.8.4 aktualisiert, sodass eine Voreinstellung Toolbox-Werkzeuge automatisch auf jeden fertigen Download anwenden kann.',
+      'Download-Ziel auswählen kann Downloads auf einem freigegebenen StartOS-Volume speichern. Downloads, die noch in der Warteschlange stehen, ziehen beim Wechsel des Ziels mit um.',
     pl_PL:
-      'Zaktualizowano YTPTube do 2.8.4, który pozwala presetowi automatycznie uruchamiać narzędzia Toolbox na każdym ukończonym pobraniu.',
+      'Wybierz miejsce docelowe pobierania może zapisywać pobrania na współdzielonym woluminie StartOS. Pobrania czekające w kolejce przenoszą się razem ze zmianą miejsca docelowego.',
     fr_FR:
-      'YTPTube mis à jour vers 2.8.4, qui permet à un préréglage de lancer automatiquement des outils de la Toolbox sur chaque téléchargement terminé.',
+      'Sélectionner la destination de téléchargement peut enregistrer les téléchargements sur un volume partagé de StartOS. Les téléchargements en attente dans la file suivent un changement de destination.',
   },
   migrations: {
     up: async ({ effects }) => {},

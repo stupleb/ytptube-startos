@@ -1,4 +1,4 @@
-import type { manifest as filebrowserManifest } from 'filebrowser-startos/startos/manifest'
+import type { manifest as filebrowserManifest } from 'filebrowser-quantum-startos/startos/manifest'
 import type { manifest as nextexplorerManifest } from 'nextexplorer-startos/startos/manifest'
 import {
   Destination,
@@ -9,7 +9,14 @@ import {
 import { store, StoreType } from './fileModels/store.json'
 import { i18n } from './i18n'
 import { sdk } from './sdk'
-import { authUsername, uiPort } from './utils'
+import {
+  authUsername,
+  defaultVolumeFolder,
+  movePathsCommand,
+  prepareFolderCommand,
+  sharedVolumePath,
+  uiPort,
+} from './utils'
 
 // Downloads can go to a folder in another service's `data` volume instead of
 // YTPTube's own `downloads` volume (see destinations.ts). Only that folder is
@@ -89,7 +96,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
   // this only when that service is installed or uninstalled, not when it
   // merely starts or stops.
   const installed =
-    destination !== 'local' &&
+    (destination === 'filebrowser' || destination === 'nextexplorer') &&
     (await new PackageInstalled(
       effects,
       destinations[destination].packageId,
@@ -109,13 +116,13 @@ export const main = sdk.setupMain(async ({ effects }) => {
 
   const localMounts = sdk.Mounts.of()
     .mountVolume({
-      volumeId: 'main',
+      volume: sdk.volumes.main,
       subpath: null,
       mountpoint: '/config',
       readonly: false,
     })
     .mountVolume({
-      volumeId: 'downloads',
+      volume: sdk.volumes.downloads,
       subpath: null,
       mountpoint: '/downloads',
       readonly: false,
@@ -138,7 +145,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
             subpath:
               (await store
                 .read((s) => s.nextexplorerLocation)
-                .const(effects)) ?? destinations.nextexplorer.defaultLocation,
+                .const(effects)) || destinations.nextexplorer.defaultLocation,
             mountpoint: destinations.nextexplorer.mountpoint,
             readonly: false,
           })
@@ -181,8 +188,72 @@ export const main = sdk.setupMain(async ({ effects }) => {
     'ytptube-sub',
   )
 
+  // Every granted shared volume is mounted under its name, whatever the
+  // destination. Granting, revoking, renaming or changing one re-runs main.
+  const grants = await sdk.getSharedVolumes(effects).const()
+  const unavailable: typeof grants = []
+  for (const volume of grants) {
+    const outcome = await sub.tryMountSharedVolume({
+      id: volume.id,
+      mountpoint: sharedVolumePath(volume.name),
+      readonly: volume.readonly,
+    })
+    if (outcome.kind === 'unavailable') unavailable.push(volume)
+  }
+  const mounted = grants.filter((v) => !unavailable.includes(v))
+
+  // Without the shared volume chosen for downloads YTPTube has nowhere to
+  // save, so it is not started; init/watchDestination.ts prompts the user.
+  const volumeTarget =
+    destination === 'volume'
+      ? await store
+          .read((s) => ({
+            id: s.sharedVolumeId,
+            folder: s.sharedVolumeFolder || defaultVolumeFolder,
+          }))
+          .const(effects)
+      : null
+  const grant = grants.find((v) => v.id === volumeTarget?.id)
+  if (volumeTarget) {
+    const problem = !grant
+      ? i18n(
+          'YTPTube no longer has access to the shared volume chosen for downloads, so it is not running. Give it access again under Shared Volumes in StartOS, or run Select Download Destination to choose another place.',
+        )
+      : grant.readonly
+        ? i18n(
+            'YTPTube has read-only access to ${name}, so it is not running. Change the access to read/write in StartOS, or run Select Download Destination to choose another place.',
+            { name: grant.name },
+          )
+        : unavailable.includes(grant)
+          ? i18n(
+              '${name} is not available, so YTPTube is not running. It starts once the volume is available again.',
+              { name: grant.name },
+            )
+          : null
+    if (problem) {
+      console.warn(problem)
+      return sdk.Daemons.of(effects).addHealthCheck('download-location', {
+        ready: {
+          display: i18n('Download Location'),
+          gracePeriod: 0,
+          trigger: async function* () {
+            yield
+          },
+          fn: () => ({ result: 'failure', message: problem }),
+        },
+        requires: [],
+      })
+    }
+    effective = 'volume'
+  }
+
+  const volumeRoot = grant ? sharedVolumePath(grant.name) : null
   const downloadPath =
-    effective === 'local' ? '/downloads' : destinations[effective].mountpoint
+    effective === 'local'
+      ? '/downloads'
+      : effective === 'volume'
+        ? `${volumeRoot}/${volumeTarget!.folder}`
+        : destinations[effective].mountpoint
 
   // Setup oneshot (runs as root before the daemon). YTPTube's image runs as the
   // unprivileged `app` user and its entrypoint aborts unless its config and
@@ -194,12 +265,38 @@ export const main = sdk.setupMain(async ({ effects }) => {
   const setupScript =
     effective === 'local'
       ? 'chown -R app:app /config /downloads'
-      : `chown -R app:app /config && chown app:app '${downloadPath}' && chmod 755 '${downloadPath}'`
+      : effective === 'volume'
+        ? 'chown -R app:app /config'
+        : `chown -R app:app /config && chown app:app '${downloadPath}' && chmod 755 '${downloadPath}'`
 
   return sdk.Daemons.of(effects)
     .addOneshot('setup', {
       subcontainer: sub,
-      exec: { command: ['sh', '-c', setupScript], user: 'root' },
+      exec: {
+        fn: async (sub) => {
+          await sub.execFail(['sh', '-c', setupScript], {
+            user: 'root',
+            timeout: null,
+          })
+          if (effective === 'volume')
+            await sub.execFail(
+              prepareFolderCommand(volumeRoot!, volumeTarget!.folder),
+              { user: 'root' },
+            )
+          const applied = await store.read((s) => s.appliedDownloadPath).once()
+          if (applied && applied !== downloadPath) {
+            const moved = await sub.execFail(
+              movePathsCommand(applied, downloadPath),
+              { user: 'app', timeout: null },
+            )
+            if (String(moved.stdout).trim())
+              console.info(String(moved.stdout).trim())
+          }
+          if (applied !== downloadPath)
+            await store.merge(effects, { appliedDownloadPath: downloadPath })
+          return null
+        },
+      },
       requires: [],
     })
     .addDaemon('primary', {
@@ -208,8 +305,8 @@ export const main = sdk.setupMain(async ({ effects }) => {
       // the image's `app` user. The entrypoint hands off to the image's
       // start-services script, which runs YTPTube alongside the bundled bgutil
       // YouTube PO-token server (Deno, :4416) and stops both if either exits.
-      // We override the download path (and, for File Browser or NextExplorer,
-      // the temp path, so large in-progress files don't fill the ephemeral
+      // We override the download path (and, for a shared volume, File Browser
+      // or NextExplorer, the temp path, so large in-progress files don't fill the ephemeral
       // rootfs), and layer on StartOS-appropriate defaults:
       //   - BROWSER_CONTROL_ENABLED: rename/delete/move/mkdir in the built-in
       //     file manager (off upstream by default).
@@ -279,4 +376,32 @@ export const main = sdk.setupMain(async ({ effects }) => {
       },
       requires: ['setup'],
     })
+    .addHealthCheck('shared-volumes', () =>
+      grants.length
+        ? {
+            ready: {
+              display: i18n('Shared Volumes'),
+              gracePeriod: 0,
+              trigger: async function* () {
+                yield
+              },
+              fn: () =>
+                unavailable.length
+                  ? {
+                      result: 'failure' as const,
+                      message: i18n('Not available: ${names}', {
+                        names: unavailable.map((v) => v.name).join(', '),
+                      }),
+                    }
+                  : {
+                      result: 'success' as const,
+                      message: i18n('Available under /mnt/volumes: ${names}', {
+                        names: mounted.map((v) => v.name).join(', '),
+                      }),
+                    },
+            },
+            requires: [],
+          }
+        : null,
+    )
 })
