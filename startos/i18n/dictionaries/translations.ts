@@ -78,6 +78,9 @@ export default {
     73: 'Volúmenes compartidos',
     74: 'No disponibles: ${names}',
     75: 'Disponibles en /mnt/volumes: ${names}',
+    76: 'Espera antes de reintentar',
+    77: 'Cuánto esperar tras una descarga fallida antes de reintentarla. YTPTube busca reintentos una vez por minuto. 0 no añade espera.',
+    78: 'segundos',
   },
   de_DE: {
     0: 'Starte YTPTube!',
@@ -156,6 +159,9 @@ export default {
     73: 'Freigegebene Volumes',
     74: 'Nicht verfügbar: ${names}',
     75: 'Verfügbar unter /mnt/volumes: ${names}',
+    76: 'Wartezeit vor erneutem Versuch',
+    77: 'Wie lange nach einem fehlgeschlagenen Download gewartet wird, bevor er erneut versucht wird. YTPTube prüft einmal pro Minute auf neue Versuche. 0 wartet nicht.',
+    78: 'Sekunden',
   },
   pl_PL: {
     0: 'Uruchamianie YTPTube!',
@@ -234,6 +240,9 @@ export default {
     73: 'Woluminy współdzielone',
     74: 'Niedostępne: ${names}',
     75: 'Dostępne w /mnt/volumes: ${names}',
+    76: 'Czekaj przed ponowieniem',
+    77: 'Jak długo czekać po nieudanym pobraniu, zanim zostanie ponowione. YTPTube sprawdza ponowienia raz na minutę. 0 nie dodaje oczekiwania.',
+    78: 'sekund',
   },
   fr_FR: {
     0: 'Démarrage de YTPTube !',
@@ -312,5 +321,8 @@ export default {
     73: 'Volumes partagés',
     74: 'Non disponibles : ${names}',
     75: 'Disponibles dans /mnt/volumes : ${names}',
+    76: 'Attente avant nouvel essai',
+    77: 'Durée d’attente après un téléchargement échoué avant de le réessayer. YTPTube vérifie les nouveaux essais une fois par minute. 0 n’ajoute aucune attente.',
+    78: 'secondes',
   },
 } satisfies Record<string, LangDict>

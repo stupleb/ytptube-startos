@@ -9,7 +9,7 @@
 > upstream documentation is accurate and fully applicable — see the
 > Documentation section of `instructions.md` for links.
 
-[YTPTube](https://github.com/arabcoders/ytptube) is a self-hosted web interface for yt-dlp: queued and concurrent downloads of video and audio from YouTube and many other sites, with scheduling, presets, and notifications. This package runs the upstream image with a patched curl_cffi and Deno set to the system CA store, turns on its login, and can save downloads onto a StartOS shared volume or into File Browser or NextExplorer.
+[YTPTube](https://github.com/arabcoders/ytptube) is a self-hosted web interface for yt-dlp: queued and concurrent downloads of video and audio from YouTube and many other sites, with scheduling, presets, and notifications. This package runs the upstream image with Deno set to the system CA store, turns on its login, and can save downloads onto a StartOS shared volume or into File Browser or NextExplorer.
 
 ---
 
@@ -95,7 +95,7 @@ The package keeps one file of its own and configures YTPTube through environment
 - `sharedVolumeId`, `sharedVolumeFolder` — the shared volume (its stable id) and the folder on it, written by Select Download Destination when Shared Volume is chosen and kept while another destination is selected. An absent folder means `ytptube`.
 - `appliedDownloadPath` — the download path YTPTube last started with, written by the `setup` oneshot; see [Volume and Data Layout](#volume-and-data-layout).
 - `nextexplorerLocation` — the NextExplorer location to save into, written by Select Download Destination when NextExplorer is chosen. Absent means `YTPTube`, the location every earlier version used. It is kept while another destination is selected.
-- `maxWorkers`, `maxWorkersPerExtractor`, `retry`, `autoClearHistoryDays`, `removeFiles` — written by Download Settings. `ytdlpVersion` (`stable`, `nightly`, or a release number) and `ytdlpDebug` — written by yt-dlp Settings. All are absent until their action is first saved, and while absent YTPTube's own defaults apply. They belong to the user; the package only reads them, on every start.
+- `maxWorkers`, `maxWorkersPerExtractor`, `retry`, `retryDelay`, `autoClearHistoryDays`, `removeFiles` — written by Download Settings. `ytdlpVersion` (`stable`, `nightly`, or a release number) and `ytdlpDebug` — written by yt-dlp Settings. All are absent until their action is first saved, and while absent YTPTube's own defaults apply. They belong to the user; the package only reads them, on every start.
 
 **Environment variables**, re-asserted on every start:
 
@@ -108,12 +108,12 @@ The package keeps one file of its own and configures YTPTube through environment
 
 **Set only once the user has chosen a value** (see [Actions](#actions)):
 
-| Variable                                                                                                           | Value                                             |
-| ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
-| `YTP_MAX_WORKERS`, `YTP_MAX_WORKERS_PER_EXTRACTOR`, `YTP_RETRY`, `YTP_AUTO_CLEAR_HISTORY_DAYS`, `YTP_REMOVE_FILES` | from Download Settings                            |
-| `YTP_YTDLP_VERSION`                                                                                                | `nightly` or a release number; not set for stable |
-| `YTP_YTDLP_DEBUG`                                                                                                  | from yt-dlp Settings                              |
-| `YTP_LOG_LEVEL`                                                                                                    | `debug` while verbose yt-dlp logging is on        |
+| Variable                                                                                                                              | Value                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `YTP_MAX_WORKERS`, `YTP_MAX_WORKERS_PER_EXTRACTOR`, `YTP_RETRY`, `YTP_RETRY_DELAY`, `YTP_AUTO_CLEAR_HISTORY_DAYS`, `YTP_REMOVE_FILES` | from Download Settings                            |
+| `YTP_YTDLP_VERSION`                                                                                                                   | `nightly` or a release number; not set for stable |
+| `YTP_YTDLP_DEBUG`                                                                                                                     | from yt-dlp Settings                              |
+| `YTP_LOG_LEVEL`                                                                                                                       | `debug` while verbose yt-dlp logging is on        |
 
 Verbose logging needs both of the last two. `YTP_YTDLP_DEBUG` puts yt-dlp in verbose mode, but YTPTube logs those lines at DEBUG level with their `[debug]` prefix stripped, and its default `info` level drops them. With both set, the service logs show yt-dlp's version, its PO-token providers, and every media request, including the googlevideo URLs, which embed the server's public IP.
 
@@ -175,7 +175,7 @@ One action recovers access to the account and one chooses where downloads go; tw
 
 **Download Settings** — run it to limit how many downloads run at once (a server short of memory, or YouTube slowing downloads), to retry downloads that fail on a temporary error, to keep the history list short, or to have YTPTube delete files along with their history entries.
 
-- _Changes:_ the five Download Settings keys in `store.json`, passed as the variables listed under [File Models](#file-models). Until first saved, the form shows YTPTube's defaults: 2 per site, 20 in total, no retries, history kept forever, files kept. Forgetting finished downloads after N days removes history records only; YTPTube's automatic clean-up never deletes files, whatever the delete-files setting says. With delete-files on, every deletion in YTPTube's UI also removes the file and its same-named sidecars (`<name>.*`), including clearing the whole finished list. See [Limitations](#limitations-and-differences) for how that behaves after a change of destination.
+- _Changes:_ the six Download Settings keys in `store.json`, passed as the variables listed under [File Models](#file-models). Until first saved, the form shows YTPTube's defaults: 2 per site, 20 in total, no retries, no wait before a retry, history kept forever, files kept. Forgetting finished downloads after N days removes history records only; YTPTube's automatic clean-up never deletes files, whatever the delete-files setting says. With delete-files on, every deletion in YTPTube's UI also removes the file and its same-named sidecars (`<name>.*`), including clearing the whole finished list. See [Limitations](#limitations-and-differences) for how that behaves after a change of destination.
 - _Cost:_ the daemon restarts to apply it, interrupting downloads in progress.
 - _Repeat safety:_ idempotent.
 
@@ -279,6 +279,7 @@ user_settings_env_vars: # only once set by an action
   - YTP_MAX_WORKERS
   - YTP_MAX_WORKERS_PER_EXTRACTOR
   - YTP_RETRY
+  - YTP_RETRY_DELAY
   - YTP_AUTO_CLEAR_HISTORY_DAYS
   - YTP_REMOVE_FILES
   - YTP_YTDLP_VERSION

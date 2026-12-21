@@ -96,6 +96,10 @@ const dict = {
   'Shared Volumes': 73,
   'Not available: ${names}': 74,
   'Available under /mnt/volumes: ${names}': 75,
+  // actions/downloadSettings.ts (retry wait)
+  'Wait Before Retrying': 76,
+  'How long to wait after a failed download before retrying it. YTPTube checks for retries once a minute. 0 adds no wait.': 77,
+  seconds: 78,
 } as const
 
 /**
