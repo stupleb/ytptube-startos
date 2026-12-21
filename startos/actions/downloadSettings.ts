@@ -9,6 +9,7 @@ const defaults = {
   maxWorkersPerExtractor: 2,
   maxWorkers: 20,
   retry: 0,
+  retryDelay: 0,
   autoClearHistoryDays: 0,
   removeFiles: false,
 }
@@ -46,6 +47,18 @@ export const inputSpec = InputSpec.of({
     min: 0,
     max: 10,
     integer: true,
+  }),
+  retryDelay: Value.number({
+    name: i18n('Wait Before Retrying'),
+    description: i18n(
+      'How long to wait after a failed download before retrying it. YTPTube checks for retries once a minute. 0 adds no wait.',
+    ),
+    required: true,
+    default: defaults.retryDelay,
+    min: 0,
+    max: 86400,
+    integer: true,
+    units: i18n('seconds'),
   }),
   autoClearHistoryDays: Value.number({
     name: i18n('Forget Finished Downloads After'),
@@ -98,6 +111,7 @@ export const downloadSettings = sdk.Action.withInput(
         s?.maxWorkersPerExtractor ?? defaults.maxWorkersPerExtractor,
       maxWorkers: s?.maxWorkers ?? defaults.maxWorkers,
       retry: s?.retry ?? defaults.retry,
+      retryDelay: s?.retryDelay ?? defaults.retryDelay,
       autoClearHistoryDays:
         s?.autoClearHistoryDays ?? defaults.autoClearHistoryDays,
       removeFiles: s?.removeFiles ?? defaults.removeFiles,

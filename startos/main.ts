@@ -47,6 +47,7 @@ const settingsEnv = (
     | 'maxWorkers'
     | 'maxWorkersPerExtractor'
     | 'retry'
+    | 'retryDelay'
     | 'autoClearHistoryDays'
     | 'removeFiles'
     | 'ytdlpVersion'
@@ -60,6 +61,7 @@ const settingsEnv = (
   set('YTP_MAX_WORKERS', s.maxWorkers)
   set('YTP_MAX_WORKERS_PER_EXTRACTOR', s.maxWorkersPerExtractor)
   set('YTP_RETRY', s.retry)
+  set('YTP_RETRY_DELAY', s.retryDelay)
   set('YTP_AUTO_CLEAR_HISTORY_DAYS', s.autoClearHistoryDays)
   set('YTP_REMOVE_FILES', s.removeFiles)
   set('YTP_YTDLP_DEBUG', s.ytdlpDebug)
@@ -83,6 +85,7 @@ export const main = sdk.setupMain(async ({ effects }) => {
       maxWorkers: s.maxWorkers,
       maxWorkersPerExtractor: s.maxWorkersPerExtractor,
       retry: s.retry,
+      retryDelay: s.retryDelay,
       autoClearHistoryDays: s.autoClearHistoryDays,
       removeFiles: s.removeFiles,
       ytdlpVersion: s.ytdlpVersion,

@@ -79,7 +79,7 @@ YTPTube connects to YouTube and every other site you download from, and those si
 
 ## Adjusting how downloads run
 
-Run **Download Settings** to change how many downloads run at once, how often a failed download is retried, and what happens to finished downloads:
+Run **Download Settings** to change how many downloads run at once, how often a failed download is retried and how long to wait before each retry, and what happens to finished downloads:
 
 - **Forget Finished Downloads After** clears old entries from the history list. The files themselves are kept.
 - **Delete Files With Their History Entries** makes deleting a download in YTPTube delete its file too, including when you clear the whole list. It only finds files in the destination you are using now. If you switched destinations, delete older downloads from the file manager instead.

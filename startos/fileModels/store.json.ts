@@ -30,6 +30,7 @@ const shape = z.looseObject({
   maxWorkers: count, // YTP_MAX_WORKERS
   maxWorkersPerExtractor: count, // YTP_MAX_WORKERS_PER_EXTRACTOR
   retry: count, // YTP_RETRY
+  retryDelay: count, // YTP_RETRY_DELAY
   autoClearHistoryDays: count, // YTP_AUTO_CLEAR_HISTORY_DAYS
   removeFiles: z.boolean().optional().catch(undefined), // YTP_REMOVE_FILES
 
